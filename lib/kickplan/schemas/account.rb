@@ -6,10 +6,16 @@ module Kickplan
       attribute :key, Types::String
       attribute? :name, Types::String
 
-      # @todo Update rpc response format
+      # Plan keys the account is subscribed to.
+      attribute? :plans, Types::Array.of(Types::String)
+
+      # "feature-key/variant-key" strings.
+      attribute? :feature_overrides, Types::Array
+
+      # @todo The API accepts these two but never returns them, so they are
+      # always nil. Kept so existing callers don't raise.
       attribute? :custom_fields, Types::Hash
       attribute? :account_plans, Types::Array.of(Types::String)
-      attribute? :feature_overrides, Types::Array
     end
   end
 end

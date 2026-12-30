@@ -15,7 +15,7 @@ RSpec.describe "BillableObjects Pact", pact: true do
           path: "/api/billable_objects",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             external_id: "1234",
@@ -25,7 +25,7 @@ RSpec.describe "BillableObjects Pact", pact: true do
           }
         )
         .will_respond_with(
-          status: 201,
+          status: 200,
           headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
           body: {
             external_id: Pact.like("1234"),
@@ -59,7 +59,7 @@ RSpec.describe "BillableObjects Pact", pact: true do
           path: "/api/billable_objects",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             external_id: "1234",
@@ -68,7 +68,8 @@ RSpec.describe "BillableObjects Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { type: "INVALID_INPUT", message: Pact.like("Invalid input") }
         )
     end
 

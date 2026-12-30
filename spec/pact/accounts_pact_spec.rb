@@ -15,7 +15,7 @@ RSpec.describe "Accounts Pact", pact: true do
           path: "/api/accounts",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             key: "acme",
@@ -28,17 +28,13 @@ RSpec.describe "Accounts Pact", pact: true do
           }
         )
         .will_respond_with(
-          status: 201,
+          status: 200,
           headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
           body: {
             key: Pact.like("acme"),
             name: Pact.like("Acme Inc."),
-            custom_fields: Pact.like({ "tier" => "gold" }),
-            account_plans: Pact.each_like("small"),
-            feature_overrides: Pact.each_like(
-              feature_key: "contact-limit",
-              variant_key: "high"
-            )
+            plans: Pact.each_like("small"),
+            feature_overrides: Pact.each_like("contact-limit/high")
           }
         )
     end
@@ -56,8 +52,8 @@ RSpec.describe "Accounts Pact", pact: true do
 
       expect(response).to be_a Kickplan::Schemas::Account
       expect(response.key).to eq "acme"
-      expect(response.custom_fields).to eq("tier" => "gold")
-      expect(response.account_plans).to eq(["small"])
+      expect(response.plans).to eq(["small"])
+      expect(response.feature_overrides).to eq(["contact-limit/high"])
     end
   end
 
@@ -71,7 +67,7 @@ RSpec.describe "Accounts Pact", pact: true do
           path: "/api/accounts",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             name: "Acme Inc."
@@ -79,7 +75,8 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { type: "INVALID_INPUT", message: Pact.like("Invalid input") }
         )
     end
 
@@ -100,7 +97,7 @@ RSpec.describe "Accounts Pact", pact: true do
           path: "/api/accounts/acme",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             name: "Acme Corp.",
@@ -117,12 +114,8 @@ RSpec.describe "Accounts Pact", pact: true do
           body: {
             key: Pact.like("acme"),
             name: Pact.like("Acme Corp."),
-            custom_fields: Pact.like({ "tier" => "platinum" }),
-            account_plans: Pact.each_like("large"),
-            feature_overrides: Pact.each_like(
-              feature_key: "contact-limit",
-              override: "default_on"
-            )
+            plans: Pact.each_like("large"),
+            feature_overrides: Pact.each_like("contact-limit/high")
           }
         )
     end
@@ -152,7 +145,7 @@ RSpec.describe "Accounts Pact", pact: true do
           path: "/api/accounts/acme",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             name: "Acme Corp.",
@@ -169,12 +162,8 @@ RSpec.describe "Accounts Pact", pact: true do
           body: {
             key: Pact.like("acme"),
             name: Pact.like("Acme Corp."),
-            custom_fields: Pact.like({ "tier" => "platinum" }),
-            account_plans: Pact.each_like("large"),
-            feature_overrides: Pact.each_like(
-              feature_key: "contact-limit",
-              override: "default_off"
-            )
+            plans: Pact.each_like("large"),
+            feature_overrides: Pact.each_like("contact-limit/low")
           }
         )
     end
@@ -206,7 +195,7 @@ RSpec.describe "Accounts Pact", pact: true do
           path: "/api/accounts/ghost",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             name: "Ghost Corp."
@@ -214,7 +203,8 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { type: "RECORD_NOT_FOUND", message: Pact.like("Record not found") }
         )
     end
 
@@ -235,7 +225,7 @@ RSpec.describe "Accounts Pact", pact: true do
           path: "/api/accounts/ghost",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             name: "Ghost Corp."
@@ -243,7 +233,8 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { type: "RECORD_NOT_FOUND", message: Pact.like("Record not found") }
         )
     end
 

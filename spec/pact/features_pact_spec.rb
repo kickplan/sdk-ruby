@@ -15,7 +15,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/contact-limit/resolve",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: false,
@@ -51,7 +51,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/contact-limit/resolve",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: true,
@@ -65,10 +65,8 @@ RSpec.describe "Features Pact", pact: true do
             key: Pact.like("contact-limit"),
             value: Pact.like(10),
             variant: Pact.like("high"),
-            reason: Pact.like("TARGETING_MATCH"),
             metadata: Pact.like({ "name" => "Contact Limit" }),
-            error_code: Pact.like(nil),
-            error_message: Pact.like(nil)
+            error_code: nil
           }
         )
     end
@@ -92,7 +90,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/ghost-flag/resolve",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: false,
@@ -100,16 +98,18 @@ RSpec.describe "Features Pact", pact: true do
           }
         )
         .will_respond_with(
-          status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          status: 200,
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { key: "ghost-flag", value: nil }
         )
     end
 
-    it "raises a BadRequest error" do
+    it "returns no value" do
       params = Kickplan::Requests::Features::Resolve.new(context: { account_key: "acme" })
-      expect do
-        pact_client.adapter.post("features/ghost-flag/resolve", params.to_h)
-      end.to raise_error(Kickplan::Errors::BadRequest)
+      response = pact_client.adapter.post("features/ghost-flag/resolve", params.to_h)
+
+      expect(response.status).to eq 200
+      expect(response.body).to eq ({ "key" => "ghost-flag", "value" => nil })
     end
   end
 
@@ -123,7 +123,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/resolve",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: false,
@@ -148,7 +148,7 @@ RSpec.describe "Features Pact", pact: true do
     end
   end
 
-  describe "resolve all features (no context, error)" do
+  describe "resolve all features (no context)" do
     before do
       kickplan_api
         .given("a valid environment")
@@ -158,22 +158,24 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/resolve",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: false
           }
         )
         .will_respond_with(
-          status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          status: 200,
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: Pact.each_like(key: "contact-limit", value: 5)
         )
     end
 
-    it "raises a BadRequest error" do
-      expect do
-        pact_client.adapter.post("features/resolve", { detailed: false })
-      end.to raise_error(Kickplan::Errors::BadRequest)
+    it "returns the default values" do
+      response = pact_client.adapter.post("features/resolve", { detailed: false })
+
+      expect(response.status).to eq 200
+      expect(response.body.first["key"]).to eq "contact-limit"
     end
   end
 
@@ -188,7 +190,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: true,
@@ -202,10 +204,8 @@ RSpec.describe "Features Pact", pact: true do
             key: "contact-limit",
             value: 10,
             variant: "high",
-            reason: "TARGETING_MATCH",
             metadata: { "name" => "Contact Limit" },
-            error_code: nil,
-            error_message: nil
+            error_code: nil
           )
         )
     end
@@ -219,7 +219,7 @@ RSpec.describe "Features Pact", pact: true do
     end
   end
 
-  describe "resolve all features (POST /api/features, error)" do
+  describe "resolve all features (POST /api/features, no context)" do
     before do
       kickplan_api
         .given("a valid environment")
@@ -229,22 +229,24 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: false
           }
         )
         .will_respond_with(
-          status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          status: 200,
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: Pact.each_like(key: "contact-limit", value: 5)
         )
     end
 
-    it "raises a BadRequest error" do
-      expect do
-        pact_client.adapter.post("features", { detailed: false })
-      end.to raise_error(Kickplan::Errors::BadRequest)
+    it "returns the default values" do
+      response = pact_client.adapter.post("features", { detailed: false })
+
+      expect(response.status).to eq 200
+      expect(response.body.first["key"]).to eq "contact-limit"
     end
   end
 
@@ -259,7 +261,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/contact-limit",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: true,
@@ -273,10 +275,8 @@ RSpec.describe "Features Pact", pact: true do
             key: Pact.like("contact-limit"),
             value: Pact.like(10),
             variant: Pact.like("high"),
-            reason: Pact.like("TARGETING_MATCH"),
             metadata: Pact.like({ "name" => "Contact Limit" }),
-            error_code: Pact.like(nil),
-            error_message: Pact.like(nil)
+            error_code: nil
           }
         )
     end
@@ -300,7 +300,7 @@ RSpec.describe "Features Pact", pact: true do
           path: "/api/features/ghost-flag",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             detailed: false,
@@ -308,16 +308,18 @@ RSpec.describe "Features Pact", pact: true do
           }
         )
         .will_respond_with(
-          status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          status: 200,
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { key: "ghost-flag", value: nil }
         )
     end
 
-    it "raises a BadRequest error" do
+    it "returns no value" do
       params = Kickplan::Requests::Features::Resolve.new(context: { account_key: "acme" })
-      expect do
-        pact_client.adapter.post("features/ghost-flag", params.to_h)
-      end.to raise_error(Kickplan::Errors::BadRequest)
+      response = pact_client.adapter.post("features/ghost-flag", params.to_h)
+
+      expect(response.status).to eq 200
+      expect(response.body).to eq ({ "key" => "ghost-flag", "value" => nil })
     end
   end
 end

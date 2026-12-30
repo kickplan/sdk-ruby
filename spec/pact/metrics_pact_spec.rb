@@ -18,7 +18,7 @@ RSpec.describe "Metrics Pact", pact: true do
           path: "/api/metrics/set",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             key: "seats_used",
@@ -54,7 +54,7 @@ RSpec.describe "Metrics Pact", pact: true do
           path: "/api/metrics/set",
           headers: {
             "Content-Type" => "application/json",
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           },
           body: {
             key: "seats_used",
@@ -63,7 +63,8 @@ RSpec.describe "Metrics Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) }
+          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          body: { type: "INVALID_INPUT", message: Pact.like("Invalid input") }
         )
     end
 
@@ -83,7 +84,7 @@ RSpec.describe "Metrics Pact", pact: true do
           method: :post,
           path: "/api/metrics/flush",
           headers: {
-            "Authorization" => "Bearer pact-test-token"
+            "Authorization" => "Bearer #{PACT_TOKEN}"
           }
         )
         .will_respond_with(status: 202)
