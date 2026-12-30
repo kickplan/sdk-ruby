@@ -24,7 +24,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             key: Pact.like("contact-limit"),
             value: Pact.like(10)
@@ -60,7 +60,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             key: Pact.like("contact-limit"),
             value: Pact.like(10),
@@ -99,7 +99,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { key: "ghost-flag", value: nil }
         )
     end
@@ -132,7 +132,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: Pact.each_like(
             key: "contact-limit",
             value: 10
@@ -166,7 +166,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: Pact.each_like(key: "contact-limit", value: 5)
         )
     end
@@ -199,7 +199,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: Pact.each_like(
             key: "contact-limit",
             value: 10,
@@ -237,7 +237,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: Pact.each_like(key: "contact-limit", value: 5)
         )
     end
@@ -270,7 +270,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             key: Pact.like("contact-limit"),
             value: Pact.like(10),
@@ -309,7 +309,7 @@ RSpec.describe "Features Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { key: "ghost-flag", value: nil }
         )
     end

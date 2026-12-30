@@ -11,9 +11,9 @@ Pact.service_consumer "KickplanSDK" do
   end
 end
 
-# Kickplan only accepts tokens shaped `prefix_short_long`. Its provider states
-# register this one, so the value can be anything with that shape.
-PACT_TOKEN = "pact_shorttoken_longtoken"
+# Kickplan rejects tokens unless they are `prefix_short_long`, with 8 characters in
+# `short` and 24 in `long`. Its Pact setup registers this same value.
+PACT_TOKEN = "pact_testpact_testpacttestpacttestpact"
 
 Kickplan[:pact].configure do |config|
   config.adapter = :http

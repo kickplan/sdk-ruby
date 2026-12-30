@@ -63,7 +63,7 @@ RSpec.describe "Metrics Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { type: "INVALID_INPUT", message: Pact.like("Invalid input") }
         )
     end
