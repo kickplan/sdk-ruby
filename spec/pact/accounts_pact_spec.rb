@@ -29,7 +29,7 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             key: Pact.like("acme"),
             name: Pact.like("Acme Inc."),
@@ -75,7 +75,7 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { type: "INVALID_INPUT", message: Pact.like("Invalid input") }
         )
     end
@@ -110,7 +110,7 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             key: Pact.like("acme"),
             name: Pact.like("Acme Corp."),
@@ -158,7 +158,7 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             key: Pact.like("acme"),
             name: Pact.like("Acme Corp."),
@@ -203,7 +203,7 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { type: "RECORD_NOT_FOUND", message: Pact.like("Record not found") }
         )
     end
@@ -233,7 +233,7 @@ RSpec.describe "Accounts Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { type: "RECORD_NOT_FOUND", message: Pact.like("Record not found") }
         )
     end

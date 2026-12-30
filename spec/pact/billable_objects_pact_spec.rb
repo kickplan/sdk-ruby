@@ -26,7 +26,7 @@ RSpec.describe "BillableObjects Pact", pact: true do
         )
         .will_respond_with(
           status: 200,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: {
             external_id: Pact.like("1234"),
             external_type: Pact.like("license"),
@@ -68,7 +68,7 @@ RSpec.describe "BillableObjects Pact", pact: true do
         )
         .will_respond_with(
           status: 400,
-          headers: { "Content-Type" => Pact.term("application/json", /application\/json/) },
+          headers: { "Content-Type" => Pact.term("application/json", %r{\Aapplication/json(;.*)?\z}) },
           body: { type: "INVALID_INPUT", message: Pact.like("Invalid input") }
         )
     end
